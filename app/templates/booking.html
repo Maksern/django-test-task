@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Book a Table</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: "Segoe UI", sans-serif;
+            background: #f4f1ee;
+            color: #333;
+        }
+
+        .header {
+            background: #3e2f23;
+            color: white;
+            padding: 20px 30px;
+            text-align: center;
+            font-size: 1.7rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .section {
+            padding: 50px 20px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .section h2 {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.3rem;
+        }
+
+        .subtitle {
+            text-align: center;
+            margin-bottom: 35px;
+            font-size: 1.05rem;
+            color: #555;
+        }
+
+        .date-form {
+            background: white;
+            padding: 20px 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+            max-width: 500px;
+            margin: 0 auto 40px auto;
+        }
+
+        .date-form label {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .date-form input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 6px;
+            margin-bottom: 15px;
+            font-size: 1rem;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+
+        .date-form button {
+            width: 100%;
+            padding: 12px;
+            background: #c59d5f;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .date-form button:hover {
+            background: #a9854b;
+        }
+
+        .tables {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 25px;
+        }
+
+        .table-card {
+            padding: 22px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            transition: 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .table-card:hover {
+            transform: translateY(-6px);
+            border-color: #c59d5f;
+            box-shadow: 0 6px 22px rgba(0, 0, 0, 0.17);
+        }
+
+        .table-card span {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #2a2a2a;
+        }
+
+        .table-card small {
+            color: #777;
+        }
+
+        .btn {
+            margin-top: 18px;
+            padding: 10px 22px;
+            background: #c59d5f;
+            color: white;
+            border-radius: 8px;
+            display: inline-block;
+            text-decoration: none;
+            transition: 0.3s;
+            font-size: 1.05rem;
+        }
+
+        .btn:hover {
+            background: #a9854b;
+        }
+
+        .modal-bg {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal {
+            background: #fff;
+            padding: 30px;
+            width: 380px;
+            border-radius: 14px;
+            box-shadow: 0 5px 18px rgba(0, 0, 0, 0.25);
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .modal h3 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .modal label {
+            font-weight: 600;
+        }
+
+        .modal input {
+            width: 100%;
+            padding: 10px;
+            margin: 6px 0 14px 0;
+            border: 1px solid #aaa;
+            border-radius: 6px;
+        }
+
+        .modal button {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 12px;
+            border: none;
+            background: #3e2f23;
+            color: white;
+            font-size: 1.05rem;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .close-btn {
+            text-align: center;
+            margin-top: 8px;
+            cursor: pointer;
+            color: #444;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="header">
+    Book a Table
+</div>
+
+<section class="section">
+
+    {% if not selected_date or not tables %}
+        <h2>Select Time</h2>
+        <p class="subtitle">Choose date and time — we’ll show available tables</p>
+
+        <form class="date-form" method="get">
+            <label for="date">Choose date & time:</label>
+            <input type="datetime-local" id="date" name="date" required>
+
+            <button type="submit">Find Available Tables</button>
+        </form>
+    {% else %}
+        <h2>Available Tables</h2>
+        <p class="subtitle">Choose a table you'd like to reserve</p>
+
+        <div class="tables">
+            {% for table in tables %}
+                <div class="table-card">
+                    <span>{{ table.name }}</span><br>
+                    <small>ID: {{ table.id }}</small><br>
+                    <button class="btn" onclick="openModal({{ table.id }})">Reserve</button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+</section>
+
+<div class="modal-bg" id="modal-bg">
+    <div class="modal">
+        {% if conflict %}
+            <h3>Конфлікт бронювання</h3>
+            <p>
+                Номер телефону <b>{{ client_phone }}</b> вже має бронювання на цю дату.<br>
+                Столик: <b>{{ existing.table.id }}</b>,
+                Імʼя: <b>{{ existing.client_name }}</b>
+            </p>
+
+            <form method="post" action="/booking">
+                {% csrf_token %}
+                <input type="hidden" name="client_name" value="{{ client_name }}">
+                <input type="hidden" name="client_phone" value="{{ client_phone }}">
+                <input type="hidden" name="date" value="{{ selected_date }}">
+                <input type="hidden" name="table_id" value="{{ table }}">
+
+                <button type="submit" name="action" value="replace">Замінити попереднє</button><br>
+                <button type="submit" name="action" value="new">Створити нове</button>
+            </form>
+
+        {% else %}
+
+            <h3>Reserve Table</h3>
+
+            <form method="post" action="/booking">
+                {% csrf_token %}
+
+                <input type="hidden" name="table_id" id="modal-table-id" value="{{ table }}">
+                <input type="hidden" name="date" value="{{ selected_date }}">
+
+                <label>Client name:</label>
+                <label>
+                    <input type="text" name="client_name" value="{{ client_name }}" required>
+                </label>
+
+                <label>Phone number:</label>
+                <label>
+                    <input type="tel" name="client_phone" value="{{ client_phone }}" placeholder="097-345-67-88" pattern="[0-9]{3}-[0-9]{3}-[0-9]{2}-[0-9]{2}" required>
+                </label>
+
+                <button type="submit">Confirm</button>
+            </form>
+
+        {% endif %}
+
+        <div class="close-btn" onclick="closeModal()">Cancel</div>
+    </div>
+</div>
+
+<script>
+    {% if conflict %}
+        document.getElementById("modal-bg").style.display = "flex";
+    {% endif %}
+
+    function getMinDate() {
+        const now = new Date();
+        now.setDate(now.getDate() + 3);
+
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        const hours = String(now.getHours()).padStart(2, '0');
+
+        return `${year}-${month}-${day}T${hours}:00`;
+    }
+
+    const input = document.getElementById("date");
+    const minDate = getMinDate();
+
+    input.min = minDate;
+    input.value = minDate;
+
+    function openModal(tableId) {
+        document.getElementById("modal-table-id").value = tableId;
+        document.getElementById("modal-bg").style.display = "flex";
+    }
+
+    function closeModal() {
+        document.getElementById("modal-bg").style.display = "none";
+    }
+</script>
+
+</body>
+</html>
